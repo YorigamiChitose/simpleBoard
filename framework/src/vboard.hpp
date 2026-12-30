@@ -10,7 +10,7 @@ class VerilatedContext;
 // 简单虚拟双端口存储器后端：
 // - 小端 32 位字
 // - 64 KiB 默认容量（可通过 --mem-size 修改，要求 2 的幂）
-// - 读为组合读，写为时钟上升沿提交
+// - 两个端口均可读可写：读为组合读，写为时钟上升沿提交
 class VirtualDualPortMemory {
 public:
     explicit VirtualDualPortMemory(std::size_t bytes = 64 * 1024);

@@ -35,9 +35,12 @@ module student_top (
     output logic [31:0] led,
     output logic [63:0] seg,
 
-    // A 口只读
+    // A 口读写
     output logic        mem_a_en,
+    output logic        mem_a_we,
+    output logic [3:0]  mem_a_be,
     output logic [31:0] mem_a_addr,
+    output logic [31:0] mem_a_wdata,
     input  logic [31:0] mem_a_rdata,
 
     // B 口读写

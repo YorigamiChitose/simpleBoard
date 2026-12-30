@@ -15,7 +15,10 @@ module student_top (
     output logic [63:0] seg,
 
     output logic        mem_a_en,
+    output logic        mem_a_we,
+    output logic [3:0]  mem_a_be,
     output logic [31:0] mem_a_addr,
+    output logic [31:0] mem_a_wdata,
     input  logic [31:0] mem_a_rdata,
 
     output logic        mem_b_en,
@@ -34,7 +37,10 @@ module student_top (
 
     // 双端口存储器在演示中不使用，接入 CPU 时替换本文件
     assign mem_a_en    = 1'b0;
+    assign mem_a_we    = 1'b0;
+    assign mem_a_be    = 4'd0;
     assign mem_a_addr  = 32'd0;
+    assign mem_a_wdata = 32'd0;
     assign mem_b_en    = 1'b0;
     assign mem_b_we    = 1'b0;
     assign mem_b_be    = 4'd0;

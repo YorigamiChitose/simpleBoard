@@ -12,9 +12,12 @@ module vboard_top (
     output logic [31:0] led,
     output logic [63:0] seg,
 
-    // 虚拟双端口存储器：A 口只读（通常接取指），B 口读写（通常接数据）
+    // 虚拟双端口存储器：A、B 口均可读可写（32 位字，4 位字节使能）
     output logic        mem_a_en,
+    output logic        mem_a_we,
+    output logic [3:0]  mem_a_be,
     output logic [31:0] mem_a_addr,
+    output logic [31:0] mem_a_wdata,
     input  logic [31:0] mem_a_rdata,
 
     output logic        mem_b_en,
@@ -34,7 +37,10 @@ module vboard_top (
         .seg(seg),
 
         .mem_a_en(mem_a_en),
+        .mem_a_we(mem_a_we),
+        .mem_a_be(mem_a_be),
         .mem_a_addr(mem_a_addr),
+        .mem_a_wdata(mem_a_wdata),
         .mem_a_rdata(mem_a_rdata),
 
         .mem_b_en(mem_b_en),

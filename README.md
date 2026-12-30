@@ -4,7 +4,7 @@
 
 - 外设接口对齐官方线上平台：`key[7:0]`、`sw[63:0]`、`led[31:0]`
 - `seg[63:0]`：8 位七段数码管，每位 8 bit（`A~G + DP` 小数点）
-- 额外提供一块**虚拟双端口存储器**：A 口只读（取指），B 口读写（数据，支持 4 位字节使能）
+- 额外提供一块**虚拟双端口存储器**：A、B 口均可读可写（支持 4 位字节使能）
 - SDL2 图形界面：可点击开关、按住按键、显示 32 LED、8 位七段数码管和内存状态
 - 保留命令行/REPL 和 `.coe` 加载、内存查看/写入/导出，方便无显示环境自动测试
 
@@ -133,9 +133,12 @@ module student_top (
     output logic [31:0] led,
     output logic [63:0] seg,
 
-    // 虚拟双端口存储器 A 口：只读
+    // 虚拟双端口存储器 A 口：读写
     output logic        mem_a_en,
+    output logic        mem_a_we,
+    output logic [3:0]  mem_a_be,
     output logic [31:0] mem_a_addr,
+    output logic [31:0] mem_a_wdata,
     input  logic [31:0] mem_a_rdata,
 
     // 虚拟双端口存储器 B 口：读写
@@ -162,9 +165,9 @@ make run USER_RTL=user/rtl/student_top.sv
 
 - 默认容量 `64 KiB`，可通过 `--mem-size` 修改（要求 2 的幂）
 - 32 位小端字，字节地址按 `addr & ~3` 对齐
-- 读：组合读，当前周期给出地址即返回数据
-- 写：时钟上升沿按 `mem_b_be` 提交，下一周期对两个端口可见
-- A 口只读，B 口可读可写
+- 读：两个端口均为组合读，当前周期给出地址且 `en=1` 即返回数据
+- 写：时钟上升沿按对应端口的 `en`、`we`、`be` 提交，下一周期对两个端口可见
+- A、B 口均可读可写；若同一周期两端口写入同一地址，B 口的写优先
 - `rst=1` 期间忽略写请求
 
 ## 图形界面操作

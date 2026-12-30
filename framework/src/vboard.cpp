@@ -219,7 +219,10 @@ SimPlatform::SimPlatform(std::size_t mem_size) : mem_(mem_size) {
     top_->key = state_.key;
     top_->sw = state_.sw;
     top_->mem_a_en = 0;
+    top_->mem_a_we = 0;
+    top_->mem_a_be = 0;
     top_->mem_a_addr = 0;
+    top_->mem_a_wdata = 0;
     top_->mem_a_rdata = 0;
     top_->mem_b_en = 0;
     top_->mem_b_we = 0;
@@ -304,24 +307,41 @@ void SimPlatform::step_cycle() {
     drive_memory_reads();
     top_->eval();
 
-    // 在上升沿之前捕获写请求
-    const bool do_write = !top_->rst && top_->mem_b_en && top_->mem_b_we;
-    const std::uint32_t wr_addr = top_->mem_b_addr;
-    const std::uint32_t wr_data = top_->mem_b_wdata;
-    const std::uint8_t wr_be = static_cast<std::uint8_t>(top_->mem_b_be & 0xF);
+    // 在上升沿之前捕获两个端口的写请求
+    struct PendingWrite {
+        bool valid;
+        std::uint32_t addr;
+        std::uint32_t data;
+        std::uint8_t be;
+    };
+    const PendingWrite wr_a{
+        !top_->rst && top_->mem_a_en && top_->mem_a_we,
+        top_->mem_a_addr,
+        top_->mem_a_wdata,
+        static_cast<std::uint8_t>(top_->mem_a_be & 0xF),
+    };
+    const PendingWrite wr_b{
+        !top_->rst && top_->mem_b_en && top_->mem_b_we,
+        top_->mem_b_addr,
+        top_->mem_b_wdata,
+        static_cast<std::uint8_t>(top_->mem_b_be & 0xF),
+    };
 
     // 上升沿
     top_->clk = 1;
     top_->eval();
 
-    // 写操作在上升沿提交，下一周期可见
-    if (do_write) {
-        mem_.write32(wr_addr, wr_data, wr_be);
+    // 写操作在上升沿提交，下一周期可见；同周期同地址冲突时 A 先提交、B 覆盖
+    auto commit = [&](const PendingWrite& w) {
+        if (!w.valid) return;
+        mem_.write32(w.addr, w.data, w.be);
         ++stats_.writes;
-        stats_.last_waddr = wr_addr;
-        stats_.last_wdata = wr_data;
-        stats_.last_wbe = wr_be;
-    }
+        stats_.last_waddr = w.addr;
+        stats_.last_wdata = w.data;
+        stats_.last_wbe = w.be;
+    };
+    commit(wr_a);
+    commit(wr_b);
 
     ++cycle_;
     update_board_from_top();
