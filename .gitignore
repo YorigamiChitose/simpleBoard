@@ -1,0 +1,6 @@
+build/
+.venv/
+*.vcd
+*.fst
+*.log
+.DS_Store
